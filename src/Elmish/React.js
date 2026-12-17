@@ -1,11 +1,18 @@
 import React from "react";
 
+// React 18+ applies `setState` on its next render, so `this.state` can be behind
+// the last state set. Until React applies it, reading the pending state keeps a
+// second message from overwriting the first one's update.
 export function getState_(component) {
-  return component.state && component.state.s;
+  return "pendingState" in component ? component.pendingState : component.state && component.state.s;
 }
 
 export function setState_(component, state, callback) {
-  return component.setState({ s: state }, callback);
+  component.pendingState = state;
+  return component.setState({ s: state }, () => {
+    if (component.pendingState === state) delete component.pendingState;
+    callback();
+  });
 }
 
 export function assignState_(component, state) {
