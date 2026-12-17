@@ -5,7 +5,8 @@ import Prelude
 import Data.Array (length)
 import Effect.Aff (Milliseconds(..), delay)
 import Effect.Aff.Class (liftAff)
-import Elmish (fork)
+import Effect.Class (liftEffect)
+import Elmish (fork, forks)
 import Elmish.Component (ComponentName(..), wrapWithLocalState)
 import Elmish.HTML.Styled as H
 import Elmish.Test (clickOn, exists, find, findAll, forEach, nearestEnclosingReactComponentName, testComponent, text, (>>))
@@ -92,6 +93,12 @@ spec = describe "Elmish.Component.wrapWithLocalState" do
       liftAff $ delay $ Milliseconds 15.0
       find ".t--count" >> text >>= shouldEqual "33"
 
+  it "keeps every update when two messages arrive before React renders" $
+    testComponent { init: pure unit, update: \_ _ -> pure unit, view: \_ _ -> twoUpdates unit } do
+      clickOn ".t--load"
+      liftAff $ delay $ Milliseconds 5.0
+      find ".t--loaded" >> text >>= shouldEqual "a b"
+
   where
     wrappedCounter =
       wrapWithLocalState (ComponentName "Counter") \c ->
@@ -144,5 +151,19 @@ spec = describe "Elmish.Component.wrapWithLocalState" do
           [ H.button_ "t--inc" { onClick: H.handle \_ -> dispatch "Inc" } "."
           , H.button_ "t--long-inc" { onClick: H.handle \_ -> dispatch "LongInc" } "."
           , H.p "t--count" $ show $ state.count
+          ]
+      }
+
+    twoUpdates = wrapWithLocalState (ComponentName "TwoUpdates") \_ ->
+      { init: pure { a: "", b: "" }
+      , update: \state -> case _ of
+          "Load" -> forks (\{ dispatch } -> liftEffect $ dispatch "A" *> dispatch "B") *> pure state
+          "A" -> pure state { a = "a" }
+          "B" -> pure state { b = "b" }
+          _ -> pure state
+      , view: \state dispatch ->
+          H.fragment
+          [ H.button_ "t--load" { onClick: H.handle \_ -> dispatch "Load" } "."
+          , H.p "t--loaded" $ state.a <> " " <> state.b
           ]
       }
