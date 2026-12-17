@@ -1,7 +1,7 @@
 package:
   name: elmish
   publish:
-    version: 0.15.2
+    version: 0.15.3
     license: MIT
     location:
       githubOwner: collegevine
@@ -25,6 +25,7 @@ package:
     - partial: ">=4.0.0 <5.0.0"
     - prelude: ">=6.0.2 <7.0.0"
     - refs: ">=6.0.0 <7.0.0"
+    - tuples: ">=7.0.0 <8.0.0"
     - typelevel-prelude: ">=7.0.0 <8.0.0"
     - undefined-is-not-a-problem: ">=1.1.0 <2.0.0"
     - unsafe-coerce: ">=6.0.0 <7.0.0"
