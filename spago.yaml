@@ -1,7 +1,7 @@
 package:
   name: elmish
   publish:
-    version: 0.15.3
+    version: 0.16.1
     license: MIT
     location:
       githubOwner: collegevine
